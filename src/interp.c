@@ -1017,6 +1017,7 @@ list_t read_ir_update_labels(FILE* fd, map_t* lblmap){
             // map_add(lblmap,&lbl,l.tail);
             map_overwrite(lblmap,&lbl,l.tail);
           }
+          free(lbl.data);
           if (INSIS4("eoir")){
             break;
           }
@@ -1076,6 +1077,7 @@ list_t read_ir(FILE* fd){
       #if DBG
       printf("%s %p\n",p.key,p.val);
       #endif
+      free(p.key);
     }
     free(lblmap.slots[k].data);
   }
