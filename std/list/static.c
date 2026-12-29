@@ -29,6 +29,39 @@ void list__insert(){
   __put_ret(&(a->n));
 }
 
+void list__make(){
+  int sz = __peek_arg_size();
+  int typ = __peek_arg_type();
+#ifdef _WIN32
+  char* item = (char*)_alloca(sz*sizeof(char));
+#else
+  char item[sz];
+#endif
+  __pop_arg(item, sz);
+
+  int32_t __ARG(n);
+
+  __list_t* lst = __gc_alloc(VART_LST, sizeof(__list_t));
+  lst->w = sz;
+  lst->t = typ;
+  lst->data = malloc(lst->w*n);
+  lst->cap = n;
+  lst->n = n;
+  for (int i = 0; i < n; i++){
+    if (typ == VART_STR){
+      char* ss = * (char**) item;
+      char* s  = __gc_alloc(VART_STR, strlen(ss));
+      memcpy(s, ss, strlen(ss));
+      memcpy(lst->data + (i*lst->w), &s, lst->w);
+    }else{
+      memcpy(lst->data + (i*lst->w), item, lst->w);
+    }
+  }
+
+  __put_ret(&lst);
+
+}
+
 void list__length(){
   __list_t* a;
   __pop_arg(&a, 8);

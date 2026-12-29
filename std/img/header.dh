@@ -3,7 +3,7 @@ namespace img {
   func decode(buf:list[u8]):arr[u8,3];
   func encode(ext:str,pix:arr[u8,3]):list[u8];
 
-  func get[T,N](pix:arr[T,3],x:i32,y:i32):vec[T,N]{
+  func get[T,N](pix:arr[T,N],x:i32,y:i32):vec[T,N]{
     c := vec[T,N]{};
     return c.map(func(a:T,i:i32):T{
       return pix[y,x,i];

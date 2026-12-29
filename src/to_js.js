@@ -333,7 +333,11 @@ var TO_JS = function(cfg){
       }else if (ta == 'str'){
         o.push(`${get_ptr(a)} = $to_str(${get_ptr(b)})`);
       }else if ($numtyps.has(ta) && $numtyps.has(tb)){
-        o.push(`${get_ptr(a)} = new $typed_cons.${ta}([${get_ptr(b)}])[0]`);
+        let gpb = get_ptr(b);
+        if (tb.endsWith('64') && !ta.endsWith('64')){
+          gpb = `Number(${gpb})`;
+        }
+        o.push(`${get_ptr(a)} = new $typed_cons.${ta}([${gpb}])[0]`);
       }else if ($numtyps.has(ta) && typeof b == 'number'){
         o.push(`${get_ptr(a)} = new $typed_cons.${ta}([${get_ptr(b)}])[0]`);
       }else if (ta.con == 'vec' && ($numtyps.has(tb) || typeof b == 'number')){
@@ -504,6 +508,7 @@ var TO_JS = function(cfg){
     let lblidx = 1;
     let allcaps = [];
     let putback = [];
+    let liftdecl = [];
 
     for (let i = 1; i < instrs.length; i++){
       let [lbl, ins] = instrs[i];
@@ -536,9 +541,17 @@ var TO_JS = function(cfg){
       }else if (ins[0] == 'argr'){
         let nom = clean(ins[1]);
         allcaps[nom] = 1;
+      }else if (ins[0] == 'decl' && inmain == 1 && ins[1][0] != "_"){
+        liftdecl.push(["",["decl.decl_only",...ins.slice(1)]]);
+        if (ins[2].startsWith('tup[') || ins[2].startsWith('union')){
+          instrs[i][1] = ["decl.init_only",...ins.slice(1)];
+        }else{
+          instrs[i][1] = ["nop"];
+        }
       }
     }
     instrs.shift();
+    instrs = liftdecl.concat(instrs);
     // console.log(allcaps);
     let infun = 0;
     inmain = 0;
@@ -583,14 +596,22 @@ var TO_JS = function(cfg){
     function trans_instr(ins){
       if (!ins.length || ins[0] == 'nop'){
 
-      }else if (ins[0] == 'decl'){
+      }else if (ins[0] == 'decl' || ins[0].startsWith('decl.')){
         let nom = clean(ins[1]);
         let typ = read_type(ins[2]);
         lookup[nom] = typ;
-        if (allcaps[nom]){
-          o.push(`var ${nom} = ${type_zero(typ)};`);
-        }else{
-          o.push(`var ${nom} = ${type_zero(typ,1)};`);
+        if (ins[0] == 'decl' || ins[0] == 'decl.decl_only'){
+          if (allcaps[nom]){
+            o.push(`var ${nom} = ${type_zero(typ)};`);
+          }else{
+            o.push(`var ${nom} = ${type_zero(typ,1)};`);
+          }
+        }else if (ins[0] == 'decl.init_only'){
+          if (allcaps[nom]){
+            o.push(`${nom} = ${type_zero(typ)};`);
+          }else{
+            o.push(`${nom} = ${type_zero(typ,1)};`);
+          }
         }
       }else if (ins[0] == 'alloc'){
         let nom = clean(ins[1]);
