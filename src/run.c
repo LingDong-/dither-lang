@@ -38,7 +38,17 @@ int main(int argc, char** argv){
   global_init(c_arg,v_arg);
 
   if (pth_tcp == NULL){
-    fd = fopen(pth_inp,"rb");
+    if (pth_inp == NULL){
+      fprintf(stderr, "Error: no input file specified\n");
+      return 1;
+    }
+
+    fd = fopen(pth_inp, "rb");
+    if (fd == NULL){
+      perror(pth_inp);
+      return 1;
+    }
+
     list_t instrs = read_ir(fd);
     _G->layouts = read_layout(fd);
 
