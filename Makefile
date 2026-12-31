@@ -1,4 +1,5 @@
 SHELL := /bin/bash
+INSTALL_DIR ?= /usr/local/bin
 ifeq ($(dbg),1)
 	OPT = -DDBG -g -O0 -fsanitize=address -fno-omit-frame-pointer
 	VM_CHOICE = vm_dbg
@@ -82,9 +83,16 @@ webedit:
 blockedit:
 	node editor/blocks/make_site.js;
 cmdline:
-	cd editor/cmdline;\
-	pkg package.json;\
-	sudo cp ../../build/dither /usr/local/bin
+	cd editor/cmdline && pkg package.json
+	@if [ -n "$(INSTALL_DIR)" ]; then \
+		dir="$(INSTALL_DIR)"; \
+		if [ ! -d "$$dir" ]; then echo "Install directory does not exist: $$dir" >&2; exit 1; fi; \
+		if [ -w "$$dir" ] && [ -x "$$dir" ] && { [ ! -e "$$dir/dither" ] || [ -w "$$dir/dither" ]; }; then \
+			cp build/dither "$$dir/"; \
+		else \
+			sudo cp build/dither "$$dir/"; \
+		fi; \
+	fi
 cmdline_%:
 	cd editor/cmdline;\
 	../../../nodeoff/$*_pkg;\
