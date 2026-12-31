@@ -30,6 +30,8 @@ The easiest way to try Dither is with the [online editor](https://dither-lang.ne
 - macOS / Linux:  
 >./build.sh  
 >./build.sh dbg=1
+>./build.sh INSTALL_DIR=~/.local/bin  # default: /usr/local/bin
+>./build.sh INSTALL_DIR=  # no install, binary in ./build/
 - Windows (MSVC):  
 >build.bat  
 >build.bat dbg=1
